@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>歐陸求生食堂：天氣與食材的考驗</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .option-card {
+      transition: all 0.2s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+    }
+    .option-card.selected {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+    .progress-fill {
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center justify-between">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 text-xl">
+        <i class="fa-solid fa-compass"></i>
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-black tracking-wide text-white">歐陸求生食堂</h1>
+        <p class="text-xs text-slate-400">天氣與食材的考驗 · 初三地理互動學習遊戲</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleEncyclopedia(true)" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-medium text-sky-300 flex items-center gap-2 transition">
+        <i class="fa-solid fa-book-open"></i> 歐洲氣候飲食圖鑑
+      </button>
+      <button onclick="restartGame()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-medium text-slate-300 flex items-center gap-2 transition">
+        <i class="fa-solid fa-rotate-right"></i> 重新開始
+      </button>
+    </div>
+  </header>
+
+  <!-- 主遊戲容器 -->
+  <main class="w-full max-w-4xl flex-1 flex flex-col justify-center">
+
+    <!-- 1. 開始畫面 -->
+    <section id="start-screen" class="glass-card rounded-2xl p-6 md:p-10 text-center space-y-6 shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+        <i class="fa-solid fa-map-location-dot"></i> 地理範圍：歐洲 ｜ 學習主題：氣候天氣 × 食物生存
+      </div>
+      <h2 class="text-3xl md:text-4xl font-black text-white leading-tight">
+        穿越歐洲六大氣候區<br><span class="text-sky-400">選對食材、正確烹調，活下去！</span>
+      </h2>
+      <p class="text-slate-300 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+        你是一名橫越歐洲大陸的探險家。歐洲各地受緯度、洋流、海陸位置與地形影響，形成截然不同的天氣與氣候。
+        在每一站，你必須觀察當地氣候，挑選合適的食材並決定烹調方式——<span class="text-rose-400 font-bold">選錯食材會食物中毒，忽視低溫或高熱則會失溫、凍餓或中暑！</span>
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left max-w-3xl mx-auto pt-2">
+        <div class="p-4 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="text-rose-400 font-bold text-sm mb-1"><i class="fa-solid fa-temperature-half mr-1"></i> 體溫與熱量平衡</div>
+          <p class="text-xs text-slate-400">北歐與高山寒冬需高油脂與熱食禦寒；地中海酷暑則需清爽補水食物。</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="text-amber-400 font-bold text-sm mb-1"><i class="fa-solid fa-fire-burner mr-1"></i> 烹調決定生死</div>
+          <p class="text-xs text-slate-400">部分根莖與豆類生食含有天然毒素，必須徹底煮熟才能安全食用。</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="text-emerald-400 font-bold text-sm mb-1"><i class="fa-solid fa-earth-europe mr-1"></i> 地理知識解析</div>
+          <p class="text-xs text-slate-400">每回合揭曉飲食背後的氣候成因與歐洲各地物產用途。</p>
+        </div>
+      </div>
+
+      <div class="pt-4">
+        <button onclick="startGame()" class="px-8 py-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-lg shadow-lg shadow-sky-500/25 transition transform hover:scale-105">
+          開始歐陸求生之旅 <i class="fa-solid fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 遊戲進行畫面 -->
+    <section id="game-screen" class="hidden space-y-5">
+      <!-- 狀態儀表板 -->
+      <div class="glass-card rounded-2xl p-4 md:p-5 grid grid-cols-2 md:grid-cols-4 gap-4 items-center">
+        <div>
+          <div class="text-xs text-slate-400 mb-1">關卡進度</div>
+          <div class="text-lg font-black text-white"><span id="stage-num" class="text-sky-400">1</span> / 6 站</div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-amber-300 font-bold"><i class="fa-solid fa-temperature-three-quarters mr-1"></i>體溫狀態</span>
+            <span id="stat-temp-text" class="font-bold">80%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="stat-temp-bar" class="progress-fill h-full bg-amber-400" style="width: 80%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-emerald-300 font-bold"><i class="fa-solid fa-utensils mr-1"></i>飽食度</span>
+            <span id="stat-hunger-text" class="font-bold">80%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="stat-hunger-bar" class="progress-fill h-full bg-emerald-400" style="width: 80%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-rose-300 font-bold"><i class="fa-solid fa-heart-pulse mr-1"></i>健康度</span>
+            <span id="stat-health-text" class="font-bold">100%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="stat-health-bar" class="progress-fill h-full bg-rose-500" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 環境與天氣情報卡 -->
+      <div class="glass-card rounded-2xl p-5 md:p-6 border-l-4 border-l-sky-400">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="location-badge" class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold">北歐 · 挪威北部峽灣</span>
+            <span id="climate-badge" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold">副極地氣候</span>
+          </div>
+          <div id="weather-tag" class="text-sm font-bold text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-snowflake"></i> 暴雪嚴寒 · -12°C
+          </div>
+        </div>
+        <h3 id="stage-title" class="text-xl md:text-2xl font-black text-white mb-2">第 1 站：極圈邊緣的暴風雪之夜</h3>
+        <p id="stage-desc" class="text-sm md:text-base text-slate-300 leading-relaxed">
+          寒風刺骨，氣溫驟降至零下 12°C，你的體溫正在快速流失，急需高熱量與能溫暖身體的食物來抵禦嚴寒！
+        </p>
+      </div>
+
+      <!-- 決策區（選擇食材 + 烹調方式） -->
+      <div id="decision-panel" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 步驟一：選擇食材 -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <h4 class="font-bold text-sky-300 text-sm flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-sky-500 text-slate-950 font-black text-xs flex items-center justify-center">1</span>
+            挑選 1 種核心食材
+          </h4>
+          <div id="food-options" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 步驟二：選擇烹調方式 -->
+        <div class="glass-card rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+          <div class="space-y-3">
+            <h4 class="font-bold text-amber-300 text-sm flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center">2</span>
+              決定烹調與處理方式
+            </h4>
+            <div id="cook-options" class="space-y-2.5"></div>
+          </div>
+
+          <button id="submit-btn" onclick="evaluateChoice()" disabled class="w-full mt-4 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-black text-base transition cursor-pointer disabled:cursor-not-allowed">
+            確認烹調並進食
+          </button>
+        </div>
+      </div>
+
+      <!-- 回合結果與地理知識解析卡 -->
+      <div id="feedback-panel" class="hidden glass-card rounded-2xl p-6 space-y-4 border-2">
+        <div class="flex items-start gap-4">
+          <div id="feedback-icon" class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0"></div>
+          <div class="space-y-1">
+            <h4 id="feedback-title" class="text-xl font-black"></h4>
+            <p id="feedback-result" class="text-sm text-slate-200 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700 space-y-1.5">
+          <div class="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-graduation-cap"></i> 地理與食物知識解析
+          </div>
+          <p id="feedback-geo" class="text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <div class="flex justify-end">
+          <button id="next-btn" onclick="nextStage()" class="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm transition">
+            前往下一站 <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 結算 / 失敗畫面 -->
+    <section id="end-screen" class="hidden glass-card rounded-2xl p-6 md:p-10 text-center space-y-6 shadow-2xl">
+      <div id="end-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold"></div>
+      <h2 id="end-title" class="text-3xl md:text-4xl font-black text-white"></h2>
+      <p id="end-desc" class="text-slate-300 max-w-xl mx-auto text-sm md:text-base leading-relaxed"></p>
+
+      <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto p-4 rounded-2xl bg-slate-900/70 border border-slate-700">
+        <div>
+          <div class="text-xs text-slate-400">最終體溫</div>
+          <div id="end-temp" class="text-xl font-black text-amber-400 mt-1">80%</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">最終飽食</div>
+          <div id="end-hunger" class="text-xl font-black text-emerald-400 mt-1">80%</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">最終健康</div>
+          <div id="end-health" class="text-xl font-black text-rose-400 mt-1">100%</div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-400/30 max-w-2xl mx-auto text-left">
+        <div class="text-xs font-bold text-sky-300 mb-1"><i class="fa-solid fa-lightbulb mr-1"></i> 本次學習重點回顧</div>
+        <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+          歐洲各地的飲食並非偶然，而是人類長期適應自然環境的智慧：北歐高緯嚴寒依賴油脂魚類與耐寒根莖禦寒；西歐溫帶海洋性氣候多雨涼爽，發展出乳酪與麵包文化；地中海夏乾熱、冬溫雨，盛產橄欖、柑橘與蔬果；而食材的正確烹調（如徹底煮熟豆類與肉品）更是野外與日常生活避免中毒的關鍵。
+        </p>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="restartGame()" class="px-8 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-base transition">
+          <i class="fa-solid fa-rotate-right mr-2"></i> 再挑戰一次
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 歐洲氣候與飲食圖鑑彈窗 -->
+  <div id="encyclopedia-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-lg font-black text-sky-300"><i class="fa-solid fa-book-open mr-2"></i>歐洲氣候與飲食生存圖鑑</h3>
+        <button onclick="toggleEncyclopedia(false)" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <div class="font-bold text-amber-300">1. 北歐高緯／副極地氣候（寒冷漫長）</div>
+          <p class="text-slate-300 text-xs mt-1">代表食材：鮭魚、鯡魚、馬鈴薯、黑麥。用途：深海魚富含油脂與維生素D，能在缺乏日照的嚴寒冬天提供高熱量與營養。</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <div class="font-bold text-sky-300">2. 西歐溫帶海洋性氣候（終年溫和濕潤、多雨）</div>
+          <p class="text-slate-300 text-xs mt-1">代表食材：牛奶、起司、燕麥、燉牛肉。用途：陰雨潮濕適合牧草生長，酪農業發達；溫熱燉煮料理能驅散濕冷寒氣。</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <div class="font-bold text-emerald-300">3. 南歐地中海型氣候（夏乾熱、冬溫雨）</div>
+          <p class="text-slate-300 text-xs mt-1">代表食材：橄欖油、番茄、柑橘、葡萄、海鮮。用途：夏季高溫乾燥，清爽蔬果與橄欖油能補充水分與抗氧化營養，避免油膩中暑。</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+          <div class="font-bold text-rose-300">4. 食品安全與中毒警示</div>
+          <p class="text-slate-300 text-xs mt-1">生紅腰豆含有「植物血球凝集素」，未徹底煮熟會引起劇烈嘔吐與中毒；野外不明毒菇（如毒鵝膏）無論是否煮熟皆有致命毒素，切勿採食。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="w-full max-w-4xl text-center text-xs text-slate-500 mt-6">
+    26-27 初三地理上學期報告 · 歐陸求生食堂
+  </footer>
+
+  <script>
+    const stages = [
+      {
+        location: "北歐 · 挪威北部峽灣",
+        climate: "副極地氣候",
+        weather: "暴雪嚴寒 · -12°C",
+        weatherIcon: "fa-snowflake",
+        title: "第 1 站：極圈邊緣的暴風雪之夜",
+        desc: "暴風雪封鎖了山路，室外氣溫降至 -12°C。你的體溫正在快速下降，急需高熱量、富含油脂與能暖身的食物來對抗失溫！",
+        foods: [
+          { id: "salmon", name: "北大西洋鮭魚與馬鈴薯", desc: "富含 Omega-3 油脂與澱粉的北歐主食" },
+          { id: "salad", name: "冰鎮生菜與小黃瓜", desc: "水分含量高但幾乎沒有熱量的冷盤蔬菜" },
+          { id: "mushroom", name: "雪地林間採集的鮮豔白傘菌", desc: "野外未知種類的野生菌菇（極似毒鵝膏）" }
+        ],
+        cooks: [
+          { id: "stew", name: "熱湯燉煮（加奶油與熱水煮熟）", desc: "高溫烹調並保留熱湯，能快速提升核心體溫" },
+          { id: "raw", name: "直接生食冷吃", desc: "不生火直接食用，食物仍處於冰冷狀態" }
+        ],
+        evaluate: (food, cook) => {
+          if (food === "mushroom") {
+            return {
+              status: "danger",
+              title: "誤食劇毒野生菌菇！嚴重中毒！",
+              result: "野外不明白傘菌含有致命的鵝膏毒素，即使加熱也無法破壞毒素，你的健康度大幅暴跌！",
+              geo: "北歐針葉林雖有野生菌類，但與劇毒的「毒鵝膏」極為相似。野外求生切忌採食未經專業辨識的野菇。",
+              effects: { temp: -10, hunger: -10, health: -65 }
+            };
+          }
+          if (food === "salad") {
+            return {
+              status: "warning",
+              title: "熱量嚴重不足！差點失溫凍僵！",
+              result: "在 -12°C 的暴雪中只吃低熱量冷盤蔬菜，身體無法產生足夠熱能，體溫與飽食度大幅下降！",
+              geo: "北歐高緯度地區冬季漫長嚴寒，當地居民傳統上依賴富含油脂的深海魚類（鮭魚、鯡魚）與耐寒的馬鈴薯來儲存熱量與維生素 D。",
+              effects: { temp: -45, hunger: -35, health: -20 }
+            };
+          }
+          if (food === "salmon" && cook === "raw") {
+            return {
+              status: "warning",
+              title: "生食冰冷魚肉，體溫流失過快！",
+              result: "雖然鮭魚有油脂，但在零下暴風雪中直接吃冰冷生食且未煮熟馬鈴薯，腸胃不適且體溫持續下滑！",
+              geo: "馬鈴薯生食含有龍葵鹼且澱粉難以消化；在嚴寒環境下，將魚類與根莖類煮成熱湯（如北歐奶油魚湯）才是禦寒關鍵。",
+              effects: { temp: -30, hunger: -10, health: -25 }
+            };
+          }
+          return {
+            status: "success",
+            title: "完美禦寒！熱騰騰的北歐奶油鮭魚馬鈴薯湯！",
+            result: "高油脂鮭魚搭配澱粉馬鈴薯熱湯，迅速補充了熱量並拉回核心體溫，你成功撐過了暴風雪之夜！",
+            geo: "挪威受北大西洋暖流影響部分港口不凍，漁業發達；高油脂魚類搭配耐寒作物馬鈴薯，正是北歐適應寒冷氣候的典型飲食。",
+            effects: { temp: +20, hunger: +20, health: +5 }
+          };
+        }
+      },
+      {
+        location: "西歐 · 英國蘇格蘭高地",
+        climate: "溫帶海洋性氣候",
+        weather: "陰雨濕冷 · 6°C · 強風",
+        weatherIcon: "fa-cloud-rain",
+        title: "第 2 站：終年多雨的濕冷荒原",
+        desc: "受西風帶與北大西洋暖流影響，這裡終年陰雨綿綿、濕氣極重。衣服半濕的你感到一陣陣寒意，需要能祛除濕冷、提供持久飽足感的餐點。",
+        foods: [
+          { id: "beef_oats", name: "牧場牛肉與燕麥、根莖蔬菜", desc: "西歐酪農牧業與耐濕涼穀物的經典組合" },
+          { id: "raw_beans", name: "乾燥紅腰豆（未浸泡）", desc: "儲存於背包中的生豆類" },
+          { id: "ice_juice", name: "冷榨柑橘冰沙", desc: "冰涼酸甜的冷飲，適合消暑降溫" }
+        ],
+        cooks: [
+          { id: "stew", name: "慢火燉煮成熱燉菜", desc: "長時間高溫燉煮，鎖住熱氣與營養" },
+          { id: "raw", name: "直接生嚼或冷泡食用", desc: "不經高溫烹煮直接吞食" }
+        ],
+        evaluate: (food, cook) => {
+          if (food === "raw_beans" && cook === "raw") {
+            return {
+              status: "danger",
+              title: "食物中毒！生紅腰豆引發劇烈嘔吐！",
+              result: "未煮熟的紅腰豆含有高濃度「植物血球凝集素」，生食導致你嚴重腹痛嘔吐，健康度暴跌！",
+              geo: "許多豆類（尤其是紅腰豆）生食具有天然毒素，必須經過浸泡與高溫徹底煮熟才能破壞毒素，這是烹調安全的重要常識。",
+              effects: { temp: -15, hunger: -25, health: -60 }
+            };
+          }
+          if (food === "ice_juice") {
+            return {
+              status: "warning",
+              title: "濕冷天氣喝冰沙，寒氣入侵！",
+              result: "在陰雨 6°C 的強風中喝冰沙，身體熱量被迅速帶走，體溫大幅下降且很快又感到飢餓！",
+              geo: "西歐溫帶海洋性氣候終年有雨、日照較少、氣候濕涼，居民習慣透過熱茶、燉肉與燕麥粥來保持身體溫暖乾燥。",
+              effects: { temp: -35, hunger: -25, health: -15 }
+            };
+          }
+          if (food === "beef_oats" && cook === "raw") {
+            return {
+              status: "danger",
+              title: "生食生肉與生燕麥導致腸胃感染！",
+              result: "未煮熟的生肉帶有細菌與寄生蟲，生燕麥也難以消化，你出現發燒與腹瀉症狀！",
+              geo: "西歐多雨涼爽，牧草茂盛，牛羊酪農業發達；將牛肉與燕麥、胡蘿蔔高溫慢燉（如愛爾蘭燉肉），既殺菌又能提供持久熱量。",
+              effects: { temp: -20, hunger: -15, health: -50 }
+            };
+          }
+          return {
+            status: "success",
+            title: "驅散濕冷！暖胃的蘇格蘭牛肉燕麥燉鍋！",
+            result: "熱氣騰騰的燉肉與燕麥提供充足蛋白質與碳水化合物，瞬間驅散了西風帶陰雨帶來的濕冷感！",
+            geo: "西歐溫帶海洋性氣候全年溫和濕潤，利於多汁牧草與耐涼爽的燕麥生長，因此牛羊肉、乳製品與燉菜成為當地飲食核心。",
+            effects: { temp: +15, hunger: +20, health: +5 }
+          };
+        }
+      },
+      {
+        location: "南歐 · 希臘愛琴海沿岸",
+        climate: "地中海型氣候",
+        weather: "晴朗酷熱乾燥 · 36°C",
+        weatherIcon: "fa-sun",
+        title: "第 3 站：副熱帶高壓籠罩的炎夏海岸",
+        desc: "正值七月盛夏，受副熱帶高壓下沉氣流影響，陽光毒辣、氣溫高達 36°C 且極度乾燥。你大量流汗、口乾舌燥，需要補充水分與電解質。",
+        foods: [
+          { id: "med_veg", name: "番茄、小黃瓜、橄欖油與起司", desc: "地中海盛產的耐旱蔬果與橄欖油" },
+          { id: "heavy_lard", name: "厚重燻豬油與高鹽臘肉", desc: "極度油膩且高鹽分的重口味醃肉" },
+          { id: "spoiled_meat", name: "常溫曝曬半天的生海鮮", desc: "在 36°C 高溫下未冷藏的生魚貝" }
+        ],
+        cooks: [
+          { id: "fresh_mix", name: "清爽涼拌（佐橄欖油與檸檬汁）", desc: "保留蔬果水分與維生素，清爽開胃" },
+          { id: "heavy_fry", name: "高溫油炸並滾燙食用", desc: "加入大量油脂油炸，燥熱難耐" }
+        ],
+        evaluate: (food, cook) => {
+          if (food === "spoiled_meat") {
+            return {
+              status: "danger",
+              title: "急性細菌性食物中毒！",
+              result: "在 36°C 酷熱高溫下曝曬的生海鮮已滋生大量細菌，食用後立刻引發嚴重上吐下瀉！",
+              geo: "地中海夏季高溫炎熱，食物極易腐敗，因此南歐飲食發展出大量使用橄欖油、檸檬酸抑菌及現採蔬果涼拌的習慣。",
+              effects: { temp: +10, hunger: -25, health: -65 }
+            };
+          }
+          if (food === "heavy_lard") {
+            return {
+              status: "warning",
+              title: "過度油膩高鹽，引發脫水與中暑不適！",
+              result: "在 36°C 乾燥高溫下攝取過多動物油脂與高鹽分，身體更加口渴脫水，體溫過高頭暈目眩！",
+              geo: "南歐地中海型氣候「夏乾熱、冬溫雨」，夏季蒸發旺盛，飲食宜清淡補水，不宜攝取過多厚重動物脂肪。",
+              effects: { temp: -30, hunger: -10, health: -30 }
+            };
+          }
+          if (food === "med_veg" && cook === "heavy_fry") {
+            return {
+              status: "warning",
+              title: "高溫油炸破壞了蔬果水分！",
+              result: "原本富含水分的番茄與小黃瓜經過高溫油炸變得油膩燥熱，無法有效解渴降溫。",
+              geo: "地中海飲食的精髓在於以冷壓橄欖油直接涼拌新鮮蔬果（如希臘沙拉），既能補充水分與抗氧化物質，又能維持心血管健康。",
+              effects: { temp: -15, hunger: +5, health: -15 }
+            };
+          }
+          return {
+            status: "success",
+            title: "清爽補水！道地的希臘橄欖油蔬果沙拉！",
+            result: "多汁的番茄與小黃瓜迅速補充了流失的水分，橄欖油與檸檬汁清爽開胃，讓你從酷暑中恢復精神！",
+            geo: "地中海型氣候夏季晴朗乾燥、日照充足，非常適合耐旱的橄欖、葡萄與柑橘類生長，造就健康清爽的「地中海飲食」。",
+            effects: { temp: +15, hunger: +15, health: +10 }
+          };
+        }
+      },
+      {
+        location: "中歐 · 瑞士阿爾卑斯山區",
+        climate: "高地氣候",
+        weather: "高山晴冷 · -5°C · 空氣稀薄",
+        weatherIcon: "fa-mountain",
+        title: "第 4 站：海拔 2,500 公尺的阿爾卑斯山口",
+        desc: "隨著海拔升高，氣溫垂直遞減至 -5°C，加上爬坡消耗了大量體力，你又冷又餓，急需高能量、易消化的熱食。",
+        foods: [
+          { id: "cheese_bread", name: "高山硬質起司與全麥麵包", desc: "阿爾卑斯山區易於保存的高能量乳製品與穀物" },
+          { id: "raw_potato", name: "發芽且帶綠皮的生馬鈴薯", desc: "表皮變綠發芽的塊莖" },
+          { id: "cold_water", name: "直接抓一把路邊積雪吞食", desc: "未經加熱融化的冰冷山雪" }
+        ],
+        cooks: [
+          { id: "fondue", name: "加熱融化做成熱起司鍋沾麵包", desc: "將起司加熱融化，搭配麵包熱食" },
+          { id: "raw", name: "直接生吃不加熱", desc: "在零下氣溫直接啃食冰硬食物" }
+        ],
+        evaluate: (food, cook) => {
+          if (food === "raw_potato") {
+            return {
+              status: "danger",
+              title: "龍葵鹼中毒！",
+              result: "發芽與變綠的馬鈴薯含有大量有毒生物鹼「龍葵鹼」，即使煮熟也難以完全去除，導致你頭暈噁心！",
+              geo: "馬鈴薯是歐洲重要糧食，但一旦照光變綠或發芽就會產生龍葵鹼毒素，無論生熟都不可食用。",
+              effects: { temp: -15, hunger: -20, health: -60 }
+            };
+          }
+          if (food === "cold_water") {
+            return {
+              status: "warning",
+              title: "吞食積雪導致核心體溫驟降！",
+              result: "直接吞食零下積雪會瞬間吸走體內大量熱能，且沒有任何熱量補充，你陷入嚴重凍餓危機！",
+              geo: "高山高地氣候氣溫低、風速強，登山求生時必須先將雪煮沸融化並搭配高熱量食物，絕不可直接吃雪。",
+              effects: { temp: -45, hunger: -35, health: -20 }
+            };
+          }
+          if (food === "cheese_bread" && cook === "raw") {
+            return {
+              status: "warning",
+              title: "起司與麵包凍得像石頭，難以消化！",
+              result: "在 -5°C 的高山上直接啃冰硬的起司塊，不僅難以吞嚥，也無法有效溫暖身體。",
+              geo: "瑞士牧民在冬季高山上會將硬質起司加熱融化，做成「瑞士起司鍋（Fondue）」，既能軟化食材又能提供極高熱量。",
+              effects: { temp: -20, hunger: +5, health: -10 }
+            };
+          }
+          return {
+            status: "success",
+            title: "能量滿點！香濃滾燙的阿爾卑斯起司鍋！",
+            result: "融化的熱起司包裹著麵包，高脂肪與碳水化合物迅速轉化為熱能，讓你順利翻越高山埡口！",
+            geo: "阿爾卑斯山區受地形影響形成高地氣候，垂直變化明顯；夏季高山牧場放牧，冬季則將製成起司的乳製品加熱食用以禦寒。",
+            effects: { temp: +20, hunger: +25, health: +5 }
+          };
+        }
+      },
+      {
+        location: "東歐 · 波蘭中部平原",
+        climate: "溫帶大陸性氣候",
+        weather: "乾冷霜凍 · -8°C · 寒風",
+        weatherIcon: "fa-wind",
+        title: "第 5 站：冬季歐陸內陸的寒流來襲",
+        desc: "遠離海洋調節的東歐平原，冬季受大陸冷氣團控制，氣溫降至 -8°C 且十分乾燥。新鮮綠葉蔬菜難以生長，你該如何運用當地耐儲存食材存活？",
+        foods: [
+          { id: "cabbage_sausage", name: "發酵酸菜、甜菜根與煙燻香腸", desc: "東歐秋季醃漬發酵與煙燻保存的傳統越冬食材" },
+          { id: "green_berry", name: "樹叢裡未成熟的青色野生漿果", desc: "酸澀未熟的野外果實" },
+          { id: "dry_flour", name: "乾生麵粉", desc: "未經烹煮的生小麥粉" }
+        ],
+        cooks: [
+          { id: "soup", name: "熬煮成熱騰騰的東歐酸菜肉腸湯", desc: "煮熟肉腸並釋放酸菜與甜菜根的營養與熱氣" },
+          { id: "raw", name: "不加熱直接生吃", desc: "直接生食未煮熟的食材" }
+        ],
+        evaluate: (food, cook) => {
+          if (food === "green_berry") {
+            return {
+              status: "danger",
+              title: "誤食未熟有毒野果！腹痛中毒！",
+              result: "未成熟的野生漿果含有刺激性生物鹼與毒素，食用後引發嚴重腹瀉與脱水！",
+              geo: "溫帶大陸性氣候冬季漫長嚴寒，野外幾乎沒有可安全生食的新鮮果實，居民必須依靠秋季儲存與加工的食物過冬。",
+              effects: { temp: -20, hunger: -20, health: -55 }
+            };
+          }
+          if (food === "dry_flour") {
+            return {
+              status: "warning",
+              title: "生麵粉難以消化且帶有生菌風險！",
+              result: "直接吃生麵粉不僅嗆咳難以下嚥，也無法在 -8°C 的寒流中提供足夠的熱能保暖。",
+              geo: "東歐平原黑土肥沃，盛產小麥與甜菜，但穀物必須磨粉發酵烘焙或煮成熱食才能有效吸收。",
+              effects: { temp: -30, hunger: -25, health: -20 }
+            };
+          }
+          if (food === "cabbage_sausage" && cook === "raw") {
+            return {
+              status: "warning",
+              title: "冰冷生食香腸與酸菜，熱量不足且腸胃不適！",
+              result: "煙燻肉品與冰冷酸菜未經加熱，在零下低溫中讓你的體溫持續下降。",
+              geo: "東歐冬季嚴寒，居民常將醃漬高麗菜（酸菜）、甜菜根與煙燻肉類一起燉煮成熱湯（如波蘭獵人燉肉或羅宋湯），既補充維生素 C 又暖身。",
+              effects: { temp: -25, hunger: +5, health: -15 }
+            };
+          }
+          return {
+            status: "success",
+            title: "越冬智慧！熱氣十足的東歐酸菜肉腸燉湯！",
+            result: "酸菜提供了冬季稀缺的維生素 C，煙燻香腸則補充了油脂與蛋白質，熱湯讓你徹底擺脫凍餓！",
+            geo: "溫帶大陸性氣候年溫差大、冬季嚴寒，東歐居民發展出發酵（酸菜）與煙燻（香腸）等食物保存技術，解決冬季蔬果缺乏的問題。",
+            effects: { temp: +20, hunger: +20, health: +10 }
+          };
+        }
+      },
+      {
+        location: "西歐 · 法國羅亞爾河谷",
+        climate: "溫帶海洋性氣候過渡區",
+        weather: "春寒料峭 · 9°C · 陣雨",
+        weatherIcon: "fa-cloud-sun-rain",
+        title: "第 6 站：終點前的最後考驗",
+        desc: "距離旅程終點只剩最後一晚！氣溫 9°C 伴隨陣雨，你需要在保持體力與健康的前提下，做出最後一頓安全又營養的晚餐。",
+        foods: [
+          { id: "chicken_veg", name: "放山雞肉、洋蔥與胡蘿蔔", desc: "法國農村常見的禽肉與根莖蔬菜" },
+          { id: "wild_mush", name: "腐木上長出的紅點毒蘑菇", desc: "色彩鮮豔的不明野生菇類" },
+          { id: "ice_water", name: "僅喝一碗冰涼山泉水", desc: "沒有任何熱量的冷水" }
+        ],
+        cooks: [
+          { id: "roast_stew", name: "加香草徹底燉熟煮透", desc: "確保肉類中心完全熟透並保留熱湯" },
+          { id: "raw", name: "完全不煮直接生吃", desc: "直接生食禽肉與蔬菜" }
+        ],
+        evaluate: (food, cook) => {
+          if (food === "wild_mush") {
+            return {
+              status: "danger",
+              title: "終點前誤食毒菇！中毒倒下！",
+              result: "色彩鮮豔的野外蘑菇含有神經與肝臟毒素，即使到了最後一站也切不可大意！",
+              geo: "歐洲溫帶林地秋季與雨後常長出各種菌菇，未經專業檢驗的野菇風險極高。",
+              effects: { temp: -10, hunger: -10, health: -70 }
+            };
+          }
+          if (food === "ice_water") {
+            return {
+              status: "warning",
+              title: "只喝冷水不進食，體力耗盡！",
+              result: "在 9°C 陣雨中只喝冷水，飽食度與體溫雙雙跌破警戒線，差點在終點前凍餓昏倒！",
+              geo: "法國位於西歐平原與河谷地帶，農業與畜牧業並重，均衡攝取蛋白質與根莖蔬果熱食才能維持長途跋涉的體力。",
+              effects: { temp: -35, hunger: -40, health: -20 }
+            };
+          }
+          if (food === "chicken_veg" && cook === "raw") {
+            return {
+              status: "danger",
+              title: "生食雞肉感染沙門氏菌！嚴重食物中毒！",
+              result: "生禽肉極易帶有沙門氏菌與彎曲桿菌，直接生食引發高燒與劇烈腹瀉！",
+              geo: "禽肉類必須徹底加熱煮熟才能殺死致病菌。法式鄉村燉雞（如紅酒燉雞或香草蔬菜燉雞）正是透過慢火燉煮確保安全與美味。",
+              effects: { temp: -20, hunger: -15, health: -65 }
+            };
+          }
+          return {
+            status: "success",
+            title: "完美通關！法式香草蔬菜燉雞暖心上桌！",
+            result: "徹底煮熟的雞肉搭配甜美的洋蔥與胡蘿蔔，溫熱營養，你以最佳狀態完成了整趟歐陸求生之旅！",
+            geo: "法國受惠於溫帶海洋性與地中海氣候交會，農牧物產豐饒；透過正確烹調熟食與順應天氣飲食，你成功掌握了歐洲地理與食物生存的奧秘！",
+            effects: { temp: +15, hunger: +20, health: +10 }
+          };
+        }
+      }
+    ];
+
+    let currentStage = 0;
+    let stats = { temp: 80, hunger: 80, health: 100 };
+    let selectedFood = null;
+    let selectedCook = null;
+
+    function clamp(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function updateStatsUI() {
+      document.getElementById("stat-temp-text").textContent = `${stats.temp}%`;
+      document.getElementById("stat-temp-bar").style.width = `${stats.temp}%`;
+
+      document.getElementById("stat-hunger-text").textContent = `${stats.hunger}%`;
+      document.getElementById("stat-hunger-bar").style.width = `${stats.hunger}%`;
+
+      document.getElementById("stat-health-text").textContent = `${stats.health}%`;
+      document.getElementById("stat-health-bar").style.width = `${stats.health}%`;
+    }
+
+    function startGame() {
+      currentStage = 0;
+      stats = { temp: 80, hunger: 80, health: 100 };
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+      loadStage();
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    function loadStage() {
+      selectedFood = null;
+      selectedCook = null;
+      const stage = stages[currentStage];
+
+      updateStatsUI();
+      document.getElementById("stage-num").textContent = currentStage + 1;
+      document.getElementById("location-badge").textContent = stage.location;
+      document.getElementById("climate-badge").textContent = stage.climate;
+      document.getElementById("weather-tag").innerHTML = `<i class="fa-solid ${stage.weatherIcon}"></i> ${stage.weather}`;
+      document.getElementById("stage-title").textContent = stage.title;
+      document.getElementById("stage-desc").textContent = stage.desc;
+
+      document.getElementById("decision-panel").classList.remove("hidden");
+      document.getElementById("feedback-panel").classList.add("hidden");
+      document.getElementById("submit-btn").disabled = true;
+
+      const foodContainer = document.getElementById("food-options");
+      foodContainer.innerHTML = "";
+      stage.foods.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "option-card p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer";
+        div.dataset.id = item.id;
+        div.innerHTML = `
+          <div class="font-bold text-white text-sm">${item.name}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${item.desc}</div>
+        `;
+        div.onclick = () => selectFood(item.id, div);
+        foodContainer.appendChild(div);
+      });
+
+      const cookContainer = document.getElementById("cook-options");
+      cookContainer.innerHTML = "";
+      stage.cooks.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "option-card p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer";
+        div.dataset.id = item.id;
+        div.innerHTML = `
+          <div class="font-bold text-white text-sm">${item.name}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${item.desc}</div>
+        `;
+        div.onclick = () => selectCook(item.id, div);
+        cookContainer.appendChild(div);
+      });
+    }
+
+    function selectFood(id, el) {
+      selectedFood = id;
+      document.querySelectorAll("#food-options .option-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      checkReady();
+    }
+
+    function selectCook(id, el) {
+      selectedCook = id;
+      document.querySelectorAll("#cook-options .option-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      checkReady();
+    }
+
+    function checkReady() {
+      document.getElementById("submit-btn").disabled = !(selectedFood && selectedCook);
+    }
+
+    function evaluateChoice() {
+      if (!selectedFood || !selectedCook) return;
+      const stage = stages[currentStage];
+      const outcome = stage.evaluate(selectedFood, selectedCook);
+
+      stats.temp = clamp(stats.temp + outcome.effects.temp);
+      stats.hunger = clamp(stats.hunger + outcome.effects.hunger);
+      stats.health = clamp(stats.health + outcome.effects.health);
+      updateStatsUI();
+
+      document.getElementById("decision-panel").classList.add("hidden");
+      const fbPanel = document.getElementById("feedback-panel");
+      fbPanel.classList.remove("hidden", "border-emerald-500/60", "border-amber-500/60", "border-rose-500/60");
+
+      const iconBox = document.getElementById("feedback-icon");
+      iconBox.className = "w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0";
+
+      if (outcome.status === "success") {
+        fbPanel.classList.add("border-emerald-500/60");
+        iconBox.classList.add("bg-emerald-500/20", "text-emerald-400");
+        iconBox.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+        document.getElementById("feedback-title").className = "text-xl font-black text-emerald-400";
+      } else if (outcome.status === "warning") {
+        fbPanel.classList.add("border-amber-500/60");
+        iconBox.classList.add("bg-amber-500/20", "text-amber-400");
+        iconBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+        document.getElementById("feedback-title").className = "text-xl font-black text-amber-400";
+      } else {
+        fbPanel.classList.add("border-rose-500/60");
+        iconBox.classList.add("bg-rose-500/20", "text-rose-400");
+        iconBox.innerHTML = `<i class="fa-solid fa-skull-crossbones"></i>`;
+        document.getElementById("feedback-title").className = "text-xl font-black text-rose-400";
+      }
+
+      document.getElementById("feedback-title").textContent = outcome.title;
+      document.getElementById("feedback-result").textContent = outcome.result;
+      document.getElementById("feedback-geo").textContent = outcome.geo;
+
+      const isDead = stats.temp <= 0 || stats.hunger <= 0 || stats.health <= 0;
+      const nextBtn = document.getElementById("next-btn");
+      if (isDead) {
+        nextBtn.innerHTML = `查看生存結算 <i class="fa-solid fa-flag-checkered ml-1"></i>`;
+      } else if (currentStage === stages.length - 1) {
+        nextBtn.innerHTML = `完成旅程並查看總結 <i class="fa-solid fa-trophy ml-1"></i>`;
+      } else {
+        nextBtn.innerHTML = `前往下一站 <i class="fa-solid fa-arrow-right ml-1"></i>`;
+      }
+    }
+
+    function nextStage() {
+      const isDead = stats.temp <= 0 || stats.hunger <= 0 || stats.health <= 0;
+      if (isDead) {
+        showEndScreen(false);
+        return;
+      }
+      if (currentStage < stages.length - 1) {
+        currentStage++;
+        loadStage();
+      } else {
+        showEndScreen(true);
+      }
+    }
+
+    function showEndScreen(survived) {
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.remove("hidden");
+
+      const badge = document.getElementById("end-badge");
+      const title = document.getElementById("end-title");
+      const desc = document.getElementById("end-desc");
+
+      if (survived) {
+        badge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-sm font-bold";
+        badge.innerHTML = `<i class="fa-solid fa-award"></i> 歐陸求生成功`;
+        title.textContent = "恭喜你成功橫越歐洲六大氣候區！";
+        desc.textContent = "你精準判斷了歐洲各地的天氣變化，懂得在嚴寒中補充高油脂熱食、在酷暑中清爽補水，並避開了生食與毒物的致命陷阱！";
+      } else {
+        badge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-sm font-bold";
+        badge.innerHTML = `<i class="fa-solid fa-skull"></i> 求生失敗`;
+        let reason = "體力耗盡";
+        if (stats.health <= 0) reason = "食物中毒導致健康歸零";
+        else if (stats.temp <= 0) reason = "嚴重失溫凍僵";
+        else if (stats.hunger <= 0) reason = "飢餓過度體力不支";
+        title.textContent = `你在第 ${currentStage + 1} 站因「${reason}」倒下了！`;
+        desc.textContent = "別氣餒！點擊下方重新挑戰，仔細觀察各地氣候特徵與食材安全提示，一定能順利存活！";
+      }
+
+      document.getElementById("end-temp").textContent = `${stats.temp}%`;
+      document.getElementById("end-hunger").textContent = `${stats.hunger}%`;
+      document.getElementById("end-health").textContent = `${stats.health}%`;
+    }
+
+    function toggleEncyclopedia(show) {
+      const modal = document.getElementById("encyclopedia-modal");
+      if (show) modal.classList.remove("hidden");
+      else modal.classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
